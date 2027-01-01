@@ -12,7 +12,7 @@ def test_valid_router_example(tmp_path: Path) -> None:
         "expected": {"tool_ids": ["weather.forecast"]},
     }
     path = tmp_path / "tasks.jsonl"
-    path.write_text(json.dumps(task) + "\\n", encoding="utf-8")
+    path.write_text(json.dumps(task) + "\n", encoding="utf-8")
     schema = Path("data/schemas/router-task.schema.json")
     assert validate_file(path, schema) == []
 
@@ -26,7 +26,7 @@ def test_duplicate_ids_rejected(tmp_path: Path) -> None:
     }
     path = tmp_path / "tasks.jsonl"
     path.write_text(
-        json.dumps(task) + "\\n" + json.dumps(task) + "\\n", encoding="utf-8"
+        json.dumps(task) + "\n" + json.dumps(task) + "\n", encoding="utf-8"
     )
     schema = Path("data/schemas/router-task.schema.json")
     errors = validate_file(path, schema)
