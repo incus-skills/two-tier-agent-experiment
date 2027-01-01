@@ -46,3 +46,16 @@ def test_attention_only_profile_is_a_controlled_comparator() -> None:
         "lower_bound": 900000,
         "upper_bound": 1300000,
     }
+
+
+
+def test_model_revision_is_pinned_and_multimodal_loader_is_used() -> None:
+    full = yaml.safe_load((ROOT / "configs/experiment.yaml").read_text())
+    revision = full["model"]["hf_revision"]
+    assert len(revision) == 40
+    assert all(character in "0123456789abcdef" for character in revision)
+    preflight = (ROOT / "scripts/preflight_lora.py").read_text()
+    trainer = (ROOT / "scripts/train_router.py").read_text()
+    assert "AutoModelForMultimodalLM" in preflight
+    assert "AutoModelForMultimodalLM" in trainer
+    assert "AutoModelForImageTextToText" not in preflight + trainer
