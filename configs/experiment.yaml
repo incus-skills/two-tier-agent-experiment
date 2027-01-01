@@ -3,9 +3,10 @@ experiment:
   scope: router-adapter-first
   seed: 42
 model:
-  hf_model_id: ""  # Set exact repository and revision before training.
-  hf_revision: ""
-  gguf_path: ""  # Separate deployment artifact.
+  hf_model_id: "Qwen/Qwen3.5-0.8B"  # Post-trained checkpoint; match inference base identity.
+  hf_base_model_id: "Qwen/Qwen3.5-0.8B-Base"  # Alternative pre-trained checkpoint, not selected.
+  hf_revision: ""  # Pin the resolved commit SHA before the first recorded run.
+  gguf_path: ""  # Separate deployment artifact; must derive from the same checkpoint.
 router:
   tool_catalogue_path: data/tool-catalogue.json
   train_path: data/router-train.jsonl
@@ -14,15 +15,54 @@ router:
   top_k: 1
 training:
   max_length: 1024
-  batch_size: 1
+  batch_size: 1  # Conservative for the 12 GB minimum reference GPU.
   gradient_accumulation_steps: 8
+  scheduler: cosine
+  warmup_ratio: 0.1
+  bf16: true
+  gradient_checkpointing: true
+  seeds: [42, 1337, 7]
 lora:
   rank: 16
-  alpha: 32
+  alpha: 16
   dropout: 0.05
   learning_rate: 0.0001
+  learning_rate_search: [0.0001, 0.00005, 0.00001]
+  rank_search: [8, 16, 32]
   max_steps: 200
-  target_modules: []
+  target_profile: full_hybrid
+  target_modules:
+    # Full attention: 6 layers
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    # Gated DeltaNet: 18 layers
+    - in_proj_qkv
+    - in_proj_z
+    - in_proj_a
+    - in_proj_b
+    - out_proj
+    # MLP: 24 layers
+    - gate_proj
+    - up_proj
+    - down_proj
+  expected_module_counts:
+    q_proj: 6
+    k_proj: 6
+    v_proj: 6
+    o_proj: 6
+    in_proj_qkv: 18
+    in_proj_z: 18
+    in_proj_a: 18
+    in_proj_b: 18
+    out_proj: 18
+    gate_proj: 24
+    up_proj: 24
+    down_proj: 24
+  expected_trainable_parameters:
+    lower_bound: 9500000
+    upper_bound: 12000000
 evaluation:
   temperature: 0
   max_tokens: 128
