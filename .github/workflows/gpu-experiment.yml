@@ -12,6 +12,11 @@ on:
         required: true
         default: data/router-train.jsonl
         type: string
+      seed:
+        description: Training seed (repeat as separate runs for configured seeds)
+        required: true
+        default: "42"
+        type: string
       steps:
         description: Maximum optimizer steps (0 uses config)
         required: true
