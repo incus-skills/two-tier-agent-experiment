@@ -12,6 +12,8 @@ The repository adopts a hybrid structure inspired by [operational-method-ecology
 - [Initial intent trace](traces/initial-experiment-intent.md)
 - [Day One checklist](docs/day-one.md)
 - [PEFT to llama.cpp conversion](docs/adapter-conversion.md)
+- [Full-hybrid LoRA profile](configs/experiment.yaml)
+- [Attention-only LoRA comparator](configs/router_lora_attention_only.yaml)
 
 ## Layout
 
@@ -40,6 +42,6 @@ The evaluator uses an OpenAI-compatible local endpoint, allowing the same harnes
 
 Pull-request CI is CPU-only and does not download weights. GPU runs are manually dispatched to a self-hosted runner labelled `self-hosted, linux, x64, gpu`. The runner needs an NVIDIA driver, CUDA-enabled PyTorch, and sufficient VRAM. Do not commit weights, credentials, private datasets, or large run outputs. Preserve artifacts with configuration, seed, model revision, dataset identity, predictions, and telemetry.
 
-Before training, set `model.hf_model_id`, `model.hf_revision`, and architecture-specific `lora.target_modules` in `configs/experiment.yaml`; prepare the training JSONL and configure a CUDA-capable self-hosted runner. The manual GPU workflow runs `scripts/train_router.py`, saves the PEFT adapter as safetensors, and uploads the run artifact. For a local run: `python scripts/train_router.py --train data/router-train.jsonl --output artifacts/router-r16`. The workflow is a training job; base-versus-adapter held-out evaluation is a separate controlled inference run using the evaluation CLI and an OpenAI-compatible endpoint.
+The selected checkpoint is `Qwen/Qwen3.5-0.8B` (post-trained); `Qwen/Qwen3.5-0.8B-Base` is a distinct pre-trained alternative. Qwen3.5 requires Transformers v5+. Before training, resolve and pin `model.hf_revision` in the selected config, prepare the training JSONL, and configure a CUDA-capable self-hosted runner. The default `configs/experiment.yaml` is the full-hybrid 12-module profile; `configs/router_lora_attention_only.yaml` is the attention-only comparator. The GPU workflow accepts a config path so both profiles can be run against the same dataset and seed. The training preflight checks exact module-instance counts, trainable parameter bounds, vision exclusion, and BF16 support before the optimizer starts. The manual GPU workflow runs `scripts/train_router.py`, saves the PEFT adapter as safetensors, and uploads the run artifact. For a local run: `python scripts/train_router.py --train data/router-train.jsonl --output artifacts/router-r16`. The workflow is a training job; base-versus-adapter held-out evaluation is a separate controlled inference run using the evaluation CLI and an OpenAI-compatible endpoint.
 
 Keep training, calibration, and held-out sets disjoint. Initial 50–100-task sets are an initial signal, not definitive evidence. Train **router only** first. Do not train the other four adapters unless router demonstrates reproducible held-out improvement over base after reasonable search. Repository bootstrap is not an empirical result.
