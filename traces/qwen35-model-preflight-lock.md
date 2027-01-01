@@ -33,3 +33,17 @@ Sources:
 ## Not yet established
 
 The repository changes do not substitute for executing the model preflight. Exact target paths, target counts after PEFT injection, trainable parameter total, vision exclusion, and BF16 training viability remain unverified until the workflow completes. No GPU training or held-out result is claimed.
+
+
+## CI failure and remediation
+
+The initial CI runs on commits `f441d5e` and `31aead9` failed at `ruff check .`, before pytest could execute. The diagnostics were limited to import formatting in `scripts/train_router.py`, `src/executive_experiment/training.py`, and `tests/test_model_configs.py` (import ordering/spacing and one overlong import line). These were corrected without changing experiment semantics.
+
+Verified green run:
+- CI run: https://github.com/incus-skills/two-tier-agent-experiment/actions/runs/53196559245
+- Commit: `653a1e412bd8069650623f0a6c8d6d799efc0e46`
+- Ruff: passed
+- pytest: 9 passed
+- Dataset validation step: passed (no versioned datasets present yet)
+
+The manual `Qwen3.5 LoRA Preflight` workflow has not been dispatched; there is no corresponding workflow-dispatch run in Actions. Consequently, the actual model load, target paths/counts, PEFT injection, trainable parameter count, and vision exclusion are still empirical unknowns. The self-hosted runner must have the `self-hosted`, `linux`, `x64`, and `gpu` labels and access to the pinned Hugging Face checkpoint.
