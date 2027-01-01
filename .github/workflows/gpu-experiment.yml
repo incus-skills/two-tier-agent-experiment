@@ -12,6 +12,11 @@ on:
         required: true
         default: data/router-train.jsonl
         type: string
+      config:
+        description: Experiment configuration (select full-hybrid or attention-only profile)
+        required: true
+        default: configs/experiment.yaml
+        type: string
       seed:
         description: Training seed (repeat as separate runs for configured seeds)
         required: true
@@ -54,7 +59,7 @@ jobs:
         run: |
           step_arg=()
           if [[ "${{ inputs.steps }}" != "0" ]]; then step_arg=(--steps "${{ inputs.steps }}"); fi
-          python scripts/train_router.py --train "${{ inputs.training_dataset }}" --output "artifacts/${{ inputs.run_name }}" --seed "${{ inputs.seed }}" "${step_arg[@]}"
+          python scripts/train_router.py --config "${{ inputs.config }}" --train "${{ inputs.training_dataset }}" --output "artifacts/${{ inputs.run_name }}" --seed "${{ inputs.seed }}" "${step_arg[@]}"
       - name: Stop sampler
         if: always()
         run: |
