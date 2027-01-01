@@ -1,0 +1,38 @@
+name: Qwen3.5 LoRA Preflight
+
+on:
+  workflow_dispatch:
+    inputs:
+      config:
+        description: LoRA placement profile to inspect
+        required: true
+        default: configs/experiment.yaml
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  architecture-preflight:
+    runs-on: [self-hosted, linux, x64, gpu]
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install training dependencies
+        run: python -m pip install -e '.[train,dev]'
+      - name: Resolve checkpoint and verify LoRA architecture
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        run: |
+          mkdir -p preflight-results
+          python scripts/preflight_lora.py --config "${{ inputs.config }}" | tee preflight-results/preflight.json
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: qwen35-preflight-${{ github.run_id }}
+          path: preflight-results/
+          if-no-files-found: warn
+          retention-days: 30
