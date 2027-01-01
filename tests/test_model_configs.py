@@ -48,7 +48,6 @@ def test_attention_only_profile_is_a_controlled_comparator() -> None:
     }
 
 
-
 def test_model_revision_is_pinned_and_multimodal_loader_is_used() -> None:
     full = yaml.safe_load((ROOT / "configs/experiment.yaml").read_text())
     revision = full["model"]["hf_revision"]
