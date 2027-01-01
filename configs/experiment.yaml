@@ -1,0 +1,29 @@
+experiment:
+  id: exp1-executive-adapter-capacity
+  scope: router-adapter-first
+  seed: 42
+model:
+  hf_model_id: ""  # Set exact repository and revision before training.
+  hf_revision: ""
+  gguf_path: ""  # Separate deployment artifact.
+router:
+  tool_catalogue_path: data/tool-catalogue.json
+  train_path: data/router-train.jsonl
+  calibration_path: data/router-calibration.jsonl
+  heldout_path: data/router-heldout.jsonl
+  top_k: 1
+lora:
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  learning_rate: 0.0001
+  max_steps: 200
+  target_modules: []
+evaluation:
+  temperature: 0
+  max_tokens: 128
+  endpoint: http://127.0.0.1:8080/v1
+  model: local-executive
+  timeout_seconds: 120
+telemetry:
+  sample_interval_ms: 100
