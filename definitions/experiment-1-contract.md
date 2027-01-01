@@ -51,7 +51,7 @@ The full-hybrid candidate targets all 12 language-backbone projection/MLP module
 - Gated DeltaNet (18 instances each): `in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`.
 - MLP (24 instances each): `gate_proj`, `up_proj`, `down_proj`.
 
-The expected trainable parameter band for this profile is 9.5M–12M (approximately 10.8M at rank 16). Training must fail before the first optimizer step if the actual module-instance counts or trainable-parameter count fall outside the configured band, or if any vision parameter is trainable. BF16 is required; do not silently fall back to FP16 or QLoRA.
+The expected trainable parameter band for this profile is 9.5M–12M (approximately 10.8M at rank 16). Against the stated 896.28M total-parameter count, 10.82M is approximately 1.21%; the paper's quoted percentage uses a different denominator or accounting convention, which must be stated explicitly when reporting percentages. Training must fail before the first optimizer step if the actual module-instance counts or trainable-parameter count fall outside the configured band, or if any vision parameter is trainable. BF16 is required; do not silently fall back to FP16 or QLoRA.
 
 **Placement is a hypothesis, not a settled fact.** The component-placement study [Where Should LoRA Go?](https://arxiv.org/abs/2604.22127) reports that attention-only adaptation outperformed full-model adaptation in its evaluated domains. That result does not establish the best placement for tool routing, but it directly contradicts the assumption that adapting all hybrid components must be superior. Preserve an attention-only comparison as a controlled placement ablation before treating full-hybrid as the preferred router configuration.
 
