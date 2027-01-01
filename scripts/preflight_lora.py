@@ -25,7 +25,7 @@ def main() -> int:
     model_id = model_config["hf_model_id"]
     revision = model_config.get("hf_revision") or None
 
-    model = AutoModelForImageTextToText.from_pretrained(
+    model = AutoModelForMultimodalLM.from_pretrained(
         model_id,
         revision=revision,
         dtype=torch.bfloat16,
@@ -66,6 +66,9 @@ def main() -> int:
                 "target_profile": lora_config.get("target_profile"),
                 "module_instance_counts": actual_counts,
                 "trainable_parameters": trainable_count,
+                "total_parameters": total_parameters,
+                "trainable_percent_of_total": round(100 * trainable_count / total_parameters, 4),
+                "matching_module_paths": matching_module_paths,
                 "vision_parameters_trainable": False,
             },
             indent=2,
