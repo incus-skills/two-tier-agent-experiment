@@ -10,10 +10,20 @@ This investigation covers executive adapter capacity only. It does not implement
 
 The intended adapter bank is `router`, `classifier`, `planner`, `summarizer`, and `chat`. **Only `router` is trained first.**
 
+## Model identity
+
+- Selected Hugging Face checkpoint: `Qwen/Qwen3.5-0.8B` (post-trained).
+- Corresponding pre-trained checkpoint: `Qwen/Qwen3.5-0.8B-Base`; retained as a distinct alternative, not silently interchangeable.
+- Pin the resolved Hugging Face commit SHA in the run configuration before training.
+- Qwen3.5-0.8B is a 24-layer hybrid: 18 Gated DeltaNet linear-attention layers and 6 full-attention layers, with an MLP in every layer.
+- Qwen3.5 support requires Transformers v5 or later. The training extra pins `transformers>=5.0`.
+
+The official model card documents the 24-layer, 3:1 hybrid layout and 262,144-token native context. The router experiment deliberately uses a 1,024-token training sequence limit.
+
 ## Day One hardware
 
 - One NVIDIA GPU with at least 12 GB VRAM (RTX 3060 12 GB is the minimum reference).
-- 0.8B base model in Q4_K_M GGUF for llama.cpp inference validation.
+- 0.8B model in Q4_K_M GGUF for llama.cpp inference validation.
 - One LoRA adapter active at a time initially.
 - No 9B model required.
 
@@ -33,9 +43,19 @@ Use approximately 50–100 tasks for initial signal, with a fixed versioned task
 
 Given a task request and a catalogue of approximately 91 tools/capabilities, select the appropriate tool or top-k tools in a constrained machine-readable response. Version the task definition and catalogue with the dataset.
 
-## Initial search
+## LoRA placement and initial search
 
-Learning rates: `1e-4`, `5e-5`, `1e-5`. LoRA ranks: `8`, `16`, `32`; initial target rank `16`. Start around 200 optimizer steps / one epoch, but record actual steps and examples seen rather than treating epoch and step count as interchangeable.
+The full-hybrid candidate targets all 12 language-backbone projection/MLP module types:
+
+- Full attention (6 instances each): `q_proj`, `k_proj`, `v_proj`, `o_proj`.
+- Gated DeltaNet (18 instances each): `in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`.
+- MLP (24 instances each): `gate_proj`, `up_proj`, `down_proj`.
+
+The expected trainable parameter band for this profile is 9.5M–12M (approximately 10.8M at rank 16). Training must fail before the first optimizer step if the actual module-instance counts or trainable-parameter count fall outside the configured band, or if any vision parameter is trainable. BF16 is required; do not silently fall back to FP16 or QLoRA.
+
+**Placement is a hypothesis, not a settled fact.** The cited component-placement study on Qwen3.5-0.8B reports that attention-only adaptation outperformed full-model adaptation in its evaluated domains. That result does not establish the best placement for tool routing, but it directly contradicts the assumption that adapting all hybrid components must be superior. Preserve an attention-only comparison as a controlled placement ablation before treating full-hybrid as the preferred router configuration.
+
+Learning rates: `1e-4`, `5e-5`, `1e-5`; LoRA ranks: `8`, `16`, `32`; initial target rank `16`. Start around 200 optimizer steps / one epoch, but record actual steps and examples seen rather than treating epoch and step count as interchangeable. The initial GPU profile uses per-device batch size 1 and gradient accumulation 8 to remain conservative on the 12 GB reference GPU.
 
 ## Acceptance gate
 
