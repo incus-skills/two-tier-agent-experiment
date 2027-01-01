@@ -5,7 +5,7 @@ experiment:
 model:
   hf_model_id: "Qwen/Qwen3.5-0.8B"
   hf_base_model_id: "Qwen/Qwen3.5-0.8B-Base"
-  hf_revision: ""  # Must match the exact revision used for the full-hybrid run.
+  hf_revision: "2fc06364715b967f1860aea9cf38778875588b17"  # Immutable Hugging Face model commit.
   gguf_path: ""
 router:
   tool_catalogue_path: data/tool-catalogue.json
