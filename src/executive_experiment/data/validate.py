@@ -40,7 +40,7 @@ def main() -> int:
     args = parser.parse_args()
     errors = [error for path in args.paths for error in validate_file(path, args.schema)]
     if errors:
-        print("\\n".join(errors))
+        print("\n".join(errors))
         return 1
     print(f"Validated {len(args.paths)} file(s).")
     return 0
