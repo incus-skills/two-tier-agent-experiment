@@ -93,7 +93,7 @@ def main() -> int:
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForImageTextToText.from_pretrained(
+    model = AutoModelForMultimodalLM.from_pretrained(
         model_id,
         revision=model_config["hf_revision"],
         dtype=torch.bfloat16,
