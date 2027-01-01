@@ -1,0 +1,54 @@
+experiment:
+  id: exp1-executive-adapter-capacity
+  scope: router-adapter-first
+  seed: 42
+model:
+  hf_model_id: "Qwen/Qwen3.5-0.8B"
+  hf_base_model_id: "Qwen/Qwen3.5-0.8B-Base"
+  hf_revision: ""  # Must match the exact revision used for the full-hybrid run.
+  gguf_path: ""
+router:
+  tool_catalogue_path: data/tool-catalogue.json
+  train_path: data/router-train.jsonl
+  calibration_path: data/router-calibration.jsonl
+  heldout_path: data/router-heldout.jsonl
+  top_k: 1
+training:
+  max_length: 1024
+  batch_size: 1
+  gradient_accumulation_steps: 8
+  scheduler: cosine
+  warmup_ratio: 0.1
+  bf16: true
+  gradient_checkpointing: true
+  seeds: [42, 1337, 7]
+lora:
+  rank: 16
+  alpha: 16
+  dropout: 0.05
+  learning_rate: 0.0001
+  learning_rate_search: [0.0001, 0.00005, 0.00001]
+  rank_search: [8, 16, 32]
+  max_steps: 200
+  target_profile: attention_only
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+  expected_module_counts:
+    q_proj: 6
+    k_proj: 6
+    v_proj: 6
+    o_proj: 6
+  expected_trainable_parameters:
+    lower_bound: 900000
+    upper_bound: 1300000
+evaluation:
+  temperature: 0
+  max_tokens: 128
+  endpoint: http://127.0.0.1:8080/v1
+  model: local-executive
+  timeout_seconds: 120
+telemetry:
+  sample_interval_ms: 100
