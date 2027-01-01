@@ -12,6 +12,10 @@ router:
   calibration_path: data/router-calibration.jsonl
   heldout_path: data/router-heldout.jsonl
   top_k: 1
+training:
+  max_length: 1024
+  batch_size: 1
+  gradient_accumulation_steps: 8
 lora:
   rank: 16
   alpha: 32
