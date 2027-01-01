@@ -5,7 +5,7 @@ experiment:
 model:
   hf_model_id: "Qwen/Qwen3.5-0.8B"  # Post-trained checkpoint; match inference base identity.
   hf_base_model_id: "Qwen/Qwen3.5-0.8B-Base"  # Alternative pre-trained checkpoint, not selected.
-  hf_revision: ""  # Pin the resolved commit SHA before the first recorded run.
+  hf_revision: "2fc06364715b967f1860aea9cf38778875588b17"  # Immutable Hugging Face model commit.
   gguf_path: ""  # Separate deployment artifact; must derive from the same checkpoint.
 router:
   tool_catalogue_path: data/tool-catalogue.json
