@@ -14,7 +14,7 @@ The intended adapter bank is `router`, `classifier`, `planner`, `summarizer`, an
 
 - Selected Hugging Face checkpoint: `Qwen/Qwen3.5-0.8B` (post-trained).
 - Corresponding pre-trained checkpoint: `Qwen/Qwen3.5-0.8B-Base`; retained as a distinct alternative, not silently interchangeable.
-- Pin the resolved Hugging Face commit SHA in the run configuration before training.
+- The selected checkpoint is pinned to Hugging Face commit `2fc06364715b967f1860aea9cf38778875588b17`; update it only as an explicit model-version change.
 - Qwen3.5-0.8B is a 24-layer hybrid: 18 Gated DeltaNet linear-attention layers and 6 full-attention layers, with an MLP in every layer.
 - Qwen3.5 support requires Transformers v5 or later. The training extra pins `transformers>=5.0`.
 
@@ -51,7 +51,7 @@ The full-hybrid candidate targets all 12 language-backbone projection/MLP module
 - Gated DeltaNet (18 instances each): `in_proj_qkv`, `in_proj_z`, `in_proj_a`, `in_proj_b`, `out_proj`.
 - MLP (24 instances each): `gate_proj`, `up_proj`, `down_proj`.
 
-The expected trainable parameter band for this profile is 9.5M–12M (approximately 10.8M at rank 16). Against the stated 896.28M total-parameter count, 10.82M is approximately 1.21%; the paper's quoted percentage uses a different denominator or accounting convention, which must be stated explicitly when reporting percentages. Training must fail before the first optimizer step if the actual module-instance counts or trainable-parameter count fall outside the configured band, or if any vision parameter is trainable. BF16 is required; do not silently fall back to FP16 or QLoRA.
+The expected trainable parameter band for this profile is 9.5M–12M (approximately 10.8M at rank 16). The model repository's current safetensors index reports 873,438,784 stored parameters, while paper/model-card totals may use a language-backbone-only denominator or another accounting convention. Do not hard-code a percentage: the preflight records the loaded model's actual total parameter count and calculates the trainable percentage against that explicit denominator. Training must fail before the first optimizer step if the actual module-instance counts or trainable-parameter count fall outside the configured band, or if any vision parameter is trainable. BF16 is required; do not silently fall back to FP16 or QLoRA.
 
 **Placement is a hypothesis, not a settled fact.** The component-placement study [Where Should LoRA Go?](https://arxiv.org/abs/2604.22127) reports that attention-only adaptation outperformed full-model adaptation in its evaluated domains. That result does not establish the best placement for tool routing, but it directly contradicts the assumption that adapting all hybrid components must be superior. Preserve an attention-only comparison as a controlled placement ablation before treating full-hybrid as the preferred router configuration.
 
