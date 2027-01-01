@@ -12,7 +12,7 @@ import requests
 
 def extract_tool_ids(content: str) -> list[str]:
     text = content.strip()
-    match = re.fullmatch(r"```(?:json)?\\s*(.*?)\\s*```", text, re.DOTALL)
+    match = re.fullmatch(r"\x60{3}(?:json)?\s*(.*?)\s*\x60{3}", text, re.DOTALL)
     if match:
         text = match.group(1)
     value: Any = json.loads(text)
@@ -84,7 +84,7 @@ def main() -> int:
 
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(
-        "".join(json.dumps(row) + "\\n" for row in results), encoding="utf-8"
+        "".join(json.dumps(row) + "\n" for row in results), encoding="utf-8"
     )
     total = len(results)
     valid_count = sum(bool(row["valid_output"]) for row in results)
