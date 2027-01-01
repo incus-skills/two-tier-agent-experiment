@@ -53,6 +53,11 @@ def main() -> int:
         target: sum(name.rsplit(".", 1)[-1] == target for name in module_names)
         for target in lora_config["target_modules"]
     }
+    matching_module_paths = {
+        target: [name for name in module_names if name.rsplit(".", 1)[-1] == target]
+        for target in lora_config["target_modules"]
+    }
+    total_parameters = sum(parameter.numel() for parameter in model.parameters())
     print(
         json.dumps(
             {
