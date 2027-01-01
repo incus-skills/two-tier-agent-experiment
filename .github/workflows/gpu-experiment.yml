@@ -49,7 +49,7 @@ jobs:
         run: |
           step_arg=()
           if [[ "${{ inputs.steps }}" != "0" ]]; then step_arg=(--steps "${{ inputs.steps }}"); fi
-          python scripts/train_router.py --train "${{ inputs.training_dataset }}" --output "artifacts/${{ inputs.run_name }}" "${step_arg[@]}"
+          python scripts/train_router.py --train "${{ inputs.training_dataset }}" --output "artifacts/${{ inputs.run_name }}" --seed "${{ inputs.seed }}" "${step_arg[@]}"
       - name: Stop sampler
         if: always()
         run: |
