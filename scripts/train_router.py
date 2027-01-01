@@ -28,8 +28,8 @@ class RouterDataset(torch.utils.data.Dataset):
     def __getitem__(self, index: int) -> dict[str, torch.Tensor]:
         row = self.rows[index]
         prompt = (
-            "Choose the tool IDs for this task. Return only JSON with a tool_ids array.\\n"
-            f"Task: {row['prompt']}\\nAnswer:"
+            "Choose the tool IDs for this task. Return only JSON with a tool_ids array.\n"
+            f"Task: {row['prompt']}\nAnswer:"
         )
         answer = json.dumps(row["expected"], separators=(",", ":"))
         full_text = prompt + " " + answer + self.tokenizer.eos_token
