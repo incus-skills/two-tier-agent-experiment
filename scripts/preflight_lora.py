@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 import yaml
 from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForImageTextToText
+from transformers import AutoModelForMultimodalLM
 
 from executive_experiment.training import validate_qwen35_lora_coverage
 
