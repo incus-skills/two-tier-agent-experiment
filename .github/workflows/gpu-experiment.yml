@@ -7,22 +7,22 @@ on:
         required: true
         default: router-r16-lr1e-4
         type: string
-      dataset_path:
-        description: Runner-local JSONL dataset path
+      training_dataset:
+        description: Runner-local router training JSONL
         required: true
-        default: data/router-heldout.jsonl
+        default: data/router-train.jsonl
         type: string
-      endpoint:
-        description: OpenAI-compatible inference endpoint
+      steps:
+        description: Maximum optimizer steps (0 uses config)
         required: true
-        default: http://127.0.0.1:8080/v1
+        default: "200"
         type: string
 permissions:
   contents: read
 jobs:
-  gpu-check:
+  train-router:
     runs-on: [self-hosted, linux, x64, gpu]
-    timeout-minutes: 180
+    timeout-minutes: 240
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -33,21 +33,23 @@ jobs:
           nvidia-smi
           python -c "import torch; assert torch.cuda.is_available(); print(torch.cuda.get_device_name(0)); print(torch.cuda.get_device_properties(0).total_memory / 1024**3)"
       - run: python -m pip install -e '.[train,dev]'
-      - name: Validate dataset
-        run: tte-validate-data "${{ inputs.dataset_path }}"
+      - name: Validate training data
+        run: tte-validate-data "${{ inputs.training_dataset }}"
       - name: Record environment
         run: |
           mkdir -p "results/${{ inputs.run_name }}"
           { echo "commit=$GITHUB_SHA"; hostname; nvidia-smi; python --version; python -c 'import torch; print(torch.__version__)'; } > "results/${{ inputs.run_name }}/environment.txt"
-      - name: Start VRAM sampler
+      - name: Start 10 Hz VRAM sampler
         run: |
           bash scripts/sample_vram.sh "results/${{ inputs.run_name }}/vram.csv" &
           echo $! > /tmp/tte-vram-sampler.pid
-      - name: Evaluate endpoint
+      - name: Train router LoRA
         env:
-          ENDPOINT: ${{ inputs.endpoint }}
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
         run: |
-          tte-evaluate --tasks "${{ inputs.dataset_path }}" --output "results/${{ inputs.run_name }}/predictions.jsonl" --endpoint "$ENDPOINT"
+          step_arg=()
+          if [[ "${{ inputs.steps }}" != "0" ]]; then step_arg=(--steps "${{ inputs.steps }}"); fi
+          python scripts/train_router.py --train "${{ inputs.training_dataset }}" --output "artifacts/${{ inputs.run_name }}" "${step_arg[@]}"
       - name: Stop sampler
         if: always()
         run: |
@@ -56,6 +58,8 @@ jobs:
         if: always()
         with:
           name: ${{ inputs.run_name }}-${{ github.run_id }}
-          path: results/${{ inputs.run_name }}/
+          path: |
+            artifacts/${{ inputs.run_name }}/
+            results/${{ inputs.run_name }}/
           if-no-files-found: warn
           retention-days: 30
