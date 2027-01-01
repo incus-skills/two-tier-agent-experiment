@@ -8,7 +8,7 @@ from typing import Any
 import torch
 import yaml
 from peft import LoraConfig, get_peft_model
-from transformers import AutoModelForCausalLM, AutoTokenizer, Trainer, TrainingArguments, set_seed
+from transformers import AutoModelForImageTextToText, AutoTokenizer, Trainer, TrainingArguments, set_seed
 
 from executive_experiment.training import validate_qwen35_lora_coverage
 
@@ -93,10 +93,10 @@ def main() -> int:
     if tokenizer.pad_token is None:
         tokenizer.pad_token = tokenizer.eos_token
 
-    model = AutoModelForCausalLM.from_pretrained(
+    model = AutoModelForImageTextToText.from_pretrained(
         model_id,
         revision=model_config["hf_revision"],
-        torch_dtype=torch.bfloat16,
+        dtype=torch.bfloat16,
         device_map="auto",
     )
     model.config.use_cache = False
